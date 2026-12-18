@@ -277,6 +277,13 @@ nav{gap:2px}nav a{font-size:11px}.shelf{margin-top:22px}.shelf h2{font-size:19px
 
 @media(max-width:460px){.field .fall button{font-size:clamp(12px,3.45vw,16px)}.playfield .planets button,.playfield .orbit-line .slot{font-size:clamp(12px,3.5vw,17px);padding:0}}
 @media(max-height:600px){.field .fall button{min-width:22%;height:auto;aspect-ratio:auto;min-height:58px;font-size:14px}}
+.locked-arena .row,.unlock{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.locked-arena .row b{background:var(--lemon);padding:5px 12px;border-radius:20px;font-size:14px}
+.unlock{margin-top:12px}.unlock p{margin:0;flex:1 1 440px;max-width:720px}
+.locked-arena .art{position:relative;filter:saturate(.6)}
+.locked-arena .art:after{content:"";position:absolute;inset:0;background:#edf7ff45}
+.locked-arena .gamecard{cursor:default;pointer-events:none}
+.locked-arena h2{font-size:clamp(18px,3vw,24px)}
 </style>
 
 
@@ -420,12 +427,20 @@ const arcade=(()=>{
  ];
  return `<div class="art" aria-hidden="true"><svg viewBox="0 0 280 155"><ellipse cx="141" cy="141" rx="85" ry="7" fill="#103456" opacity=".22"/>${designs[i]}<path fill="#fff" d="M43 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM243 92l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></svg></div>`
  }
+ function lockedArena(){
+ const i=missions.findIndex((_,n)=>!score(n).finished),done=sum('completed');
+ return `<section class="shelf locked-arena"><div class="row"><h2>${icon('lock',23)} Minigame terkunci</h2><b>${done}/20 selesai</b></div>
+ <div class="unlock"><p>Selesaikan 20 soal di Peta Misi untuk membuka semua permainan. Jawaban benar atau tiga kali salah dihitung selesai.</p>${next(score(i).tried?resume(i):'belajar/'+i,'Lanjut Misi 0'+(i+1),'btn')}</div>
+ <div class="minis">${games.map(([t],k)=>`<div class="gamecard" style="${theme(k)}">${art(k)}<b>${t}</b></div>`).join('')}</div></section>`
+ }
  function shelf(){
+ if(!gamesOpen())return lockedArena();
  return `<section class="shelf"><div class="row"><h2>${icon('gamepad-2',26)} Arena Minigame</h2>${next('arena','Lihat semua','textlink')}</div><div class="minis">${games.map(([t],i)=>`<a href="#arena/${i}" style="${theme(i)}">${art(i)}<b>${t}</b></a>`).join('')}</div></section>`
  }
  const wins=()=>wallet().wins.filter(Boolean).length;
- function recordLink(){return link('arena','Minigame · '+wins()+'/6 ditaklukkan '+icon('chevron-right'),'gamepad-2','textlink')}
+ function recordLink(){if(!gamesOpen())return link('arena','Minigame terkunci · '+sum('completed')+'/20 selesai','lock','textlink');return link('arena','Minigame · '+wins()+'/6 ditaklukkan '+icon('chevron-right'),'gamepad-2','textlink')}
  function page(){
+ if(!gamesOpen())return back('beranda','Kembali ke Peta Misi')+lockedArena();
  const k=location.hash.split('/')[1];
  if(/^[0-5]$/.test(k))return intro(+k);
  const w=wallet();
@@ -714,7 +729,7 @@ const arcade=(()=>{
  }
  }
  function act(a){
- if(location.hash.split('/')[0]!=='#arena'||modal.open)return;
+ if(location.hash.split('/')[0]!=='#arena'||modal.open||!gamesOpen())return;
  const w=wallet();
  if(a.startsWith('buy-')&&!g){
  if(w.gems<5)return;
@@ -813,8 +828,9 @@ const statusOf=k=>data.solved[k]?'Benar':!remaining(k)?'Kesempatan habis':data.t
 function score(i){
  const count=field=>missions[i].questions.filter((_,j)=>data[field][id(i,j)]).length;
  const tried=count('tried'), right=count('solved');
- const finished=missions[i].questions.every((_,j)=>data.solved[id(i,j)]||!remaining(id(i,j)));
- return {tried,right,finished,xp:10*right,badge:tried===5&&right>=4};
+ const completed=missions[i].questions.filter((_,j)=>data.solved[id(i,j)]||!remaining(id(i,j))).length;
+ const finished=completed===missions[i].questions.length;
+ return {tried,right,completed,finished,xp:10*right,badge:tried===5&&right>=4};
 }
 function sum(k){return missions.reduce((v,m,i)=>v+Number(score(i)[k]),0)}
 const go=(i,j)=>'soal/'+i+'/'+j;
@@ -846,22 +862,24 @@ function badge(i){
  return `<span class="medal ${missions[i].theme} ${won?'won':''}" role="img" aria-label="${missions[i].badge} ${won?'diperoleh':'belum diperoleh'}">
  <svg viewBox="0 0 76 82" aria-hidden="true"><path d="M22 45L12 79l15-5 8 7 5-28 5 28 9-8 13 4-12-33" fill="var(--accent)"/><path d="M38 2l10 6 12 1 5 12 6 10-4 12-4 11-13 3-12 7-11-6-13-3-5-12-4-12 7-11 4-11 12-1z" fill="var(--accent)"/><circle cx="38" cy="33" r="24" fill="var(--soft)" stroke="white" stroke-width="3"/><text x="38" y="40" text-anchor="middle" font-size="${i===1?13:19}" font-weight="1000" fill="var(--accent)">${missions[i].symbol}</text></svg></span>`
 }
+const gamesOpen=()=>missions.every((_,i)=>score(i).finished);
+icons.lock='<rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>';
 function chromeUI(page){
- const menu=[['beranda','Beranda','house'],['materi','Materi','book-open'],['arena','Minigame','gamepad-2'],['progres','Progres','chart-no-axes-column'],['lencana','Lencana','award']];
+ const menu=[['beranda','Beranda','house'],['materi','Materi','book-open'],['arena','Minigame',gamesOpen()?'gamepad-2':'lock'],['progres','Progres','chart-no-axes-column'],['lencana','Lencana','award']];
  const active=['soal','refleksi','belajar','evaluasi','ringkasan'].includes(page)?'materi':page;
  $('header').innerHTML=`<div class="wrap top"><a href="#beranda" class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTUiIGZpbGw9IiM0NGFjZmYiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgzOSAyNCAyNCkiPjxwYXRoIGQ9Ik0yMSAyMlE5IDI0IDEyIDM3TDIxIDMyTTI3IDIyUTM5IDI0IDM2IDM3TDI3IDMyIiBmaWxsPSIjZmU5ZWM3Ii8+PHBhdGggZD0iTTI0IDVRMTIgMTUgMTggMzNIMzBRMzYgMTUgMjQgNSIgZmlsbD0id2hpdGUiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjE5IiByPSI0IiBmaWxsPSIjMTAzNDU2Ii8+PHBhdGggZD0iTTIwIDM1UTIwIDM5IDI0IDQ0UTI4IDM5IDI4IDM1IiBmaWxsPSIjZjlmNmM0Ii8+PC9nPjwvc3ZnPgo=" alt="">Misi<span>Pangkat</span></a>
  <nav>${menu.map(([to,t,ic])=>`<a href="#${to}" ${active===to?'aria-current="page"':''}>${icon(ic,19)}${t}</a>`).join('')}</nav>
  <div class="tools">${link('progres',sum('xp')+' XP','zap','points')}<button class="help" aria-label="Panduan dan pengaturan" title="Panduan dan pengaturan" data-do="help">${icon('circle-help',24)}</button></div></div>`;
  $('footer').innerHTML=`<div class="wrap foot"><span>Misi Pangkat · Matematika VIII · SMPN 30 Jakarta</span>${help()}${link('ringkasan','Glosarium & sumber','','subtle')}${action('reset','Pengguna baru','rotate-ccw','subtle')}</div>`;
 }
-function progressBar(n,max=5){return `<div class="bar" role="progressbar" aria-label="Capaian jawaban benar" aria-valuenow="${n}" aria-valuemax="${max}"><i style="width:${100*n/max}%"></i></div>`}
+function progressBar(n,label='Capaian jawaban benar'){return `<div class="bar" role="progressbar" aria-label="${label}" aria-valuenow="${n}" aria-valuemax="5"><i style="width:${20*n}%"></i></div>`}
 function missionList(mode='home'){
  return `<div class="missions">${missions.map((m,i)=>{
  const s=score(i), to=mode==='home'&&s.tried&&s.right<5?resume(i):'belajar/'+i;
  return `<a class="mission ${m.theme}" href="#${to}"><div class="tile">${planet(i)}</div><div class="grow">${label('Misi 0'+(i+1))}<h3>${m.title}</h3>
- ${mode==='materi'?`<p>${m.short}</p>`:`<div class="completion">${progressBar(s.right)}<small>${s.right}/5 benar</small></div>`}
+ ${mode==='materi'?`<p>${m.short}</p>`:`<div class="completion">${progressBar(s.completed,'Soal selesai')}<small>${s.completed}/5 selesai</small></div>`}
  ${mode==='progres'?`<p>${s.tried}/5 dicoba · ${s.badge?'Lencana diperoleh':'Belum mendapat lencana'}</p>`:''}</div>
- <span class="xp">${icon('zap',16)}${mode==='progres'?s.xp+' / 50':s.right?s.xp+' / 50':'+50'} XP</span><span class="arrow">${icon(s.right===5?'circle-check':'chevron-right',22)}</span></a>`
+ <span class="xp">${icon('zap',16)}${mode==='progres'?s.xp+' / 50':s.right?s.xp+' / 50':'+50'} XP</span><span class="arrow">${icon(s.finished?'circle-check':'chevron-right',22)}</span></a>`
  }).join('')}</div>`
 }
 function stats(){
@@ -874,7 +892,7 @@ const profile=`<section class="developer paper" aria-label="Profil Pengembang">
  <div><div class="kicker">Profil Pengembang</div><h2>Zahra Nabilla Hadiwibowo</h2><p>NIM 1301623024</p></div>
 </section>`;
 function home(){
- let last=data.last||'belajar/0', all=missions.every((_,i)=>score(i).finished);
+ let last=data.last||'belajar/0', all=gamesOpen();
  const suggested=missions.findIndex((_,i)=>!score(i).finished);
  if(all)last='evaluasi';else if(score(+last.split('/')[1]).finished)last='belajar/'+suggested;
  else if(last.startsWith('soal/')&&!remaining(last.slice(5).replace('/','-')))last=resume(+last.split('/')[1]);
@@ -883,11 +901,11 @@ function home(){
  <div class="pitch"><span class="tag">${icon('graduation-cap',17)} Matematika <b>•</b> Kelas VIII</span>
  <h1>Jelajahi Dunia<br><em>Bilangan Berpangkat!</em></h1>
  ${next(last,all?'Evaluasi Akhir':data.last?'Lanjut Belajar':'Mulai Belajar','btn sun')}</div></section>
- ${arcade.shelf()}<div class="columns"><section class="map"><div class="row"><h2>${icon('map',26)} Peta Misi</h2><span class="counter">${sum('badge')} dari 4 lencana</span></div>
+ <div class="columns"><section class="map"><div class="row"><h2>${icon('map',26)} Peta Misi</h2><span class="counter">${sum('badge')} dari 4 lencana</span></div>
  ${missionList()}${next('evaluasi','Evaluasi Akhir','btn pale full')}</section>
  <aside>${box('Progres Belajar',stats()+next('progres','Lihat progres','textlink center'))}
  ${box('Lencana Saya',`<div class="badges">${missions.map((m,i)=>link('lencana',badge(i),'','')).join('')}</div>`+next('lencana','Lihat semua lencana','textlink center'))}
- ${link('ringkasan','Rangkuman & Glosarium','library-big','btn pale full')}</aside></div>${profile}`
+ ${link('ringkasan','Rangkuman & Glosarium','library-big','btn pale full')}</aside></div>${arcade.shelf()}${profile}`
 }
 function material(){
  return title('Materi Belajar','Pilih misi untuk membaca materi, melihat contoh, dan mencoba tantangan.')+
@@ -957,6 +975,9 @@ function answer(choice){
  const step=main.querySelectorAll('.steps a')[j];step.classList.remove('tried','solved');step.classList.add(closed?'closed':data.solved[k]?'solved':'tried');
  step.setAttribute('aria-label','Soal '+(j+1)+', '+statusOf(k));
  chromeUI('soal');
+ if(!was&&(yes||closed)&&gamesOpen()){
+ fb.insertAdjacentHTML('beforeend',next('arena','Semua minigame terbuka!','btn pale full'))
+ }
  if(fb.getBoundingClientRect().bottom>innerHeight-90)fb.scrollIntoView({block:'center'});
 }
 function field(name,prompt){
@@ -965,6 +986,7 @@ function field(name,prompt){
 function reflect(i){
  const m=missions[i],s=score(i);
  return missionHead(i,2)+box('Hasil misi',`<div class="result">${badge(i)}<div><b>${s.badge?'Lencana '+m.badge+' diraih!':s.finished?'Misi selesai. Buka tiap soal untuk mengulas pembahasan.':'Coba 5 soal dan raih minimal 40 XP untuk lencana.'}</b><p>${s.tried} dicoba · ${s.right} benar · ${s.xp} XP</p></div></div>${m.questions.map((q,j)=>next(go(i,j),'Soal '+(j+1)+' · '+statusOf(id(i,j)),'review')).join('')}`)
+ +(gamesOpen()?next('arena','Buka Arena Minigame','btn full'):'')
  +box('Refleksi',field('r'+i,m.reflect)+`<p class="save">${saveNote()}</p>${action('export','Unduh progres dan refleksi','download','textlink')}`)+
  `<div class="row bottom">${back(go(i,4),'Tantangan')}${next(i===3?'evaluasi':'belajar/'+(i+1),i===3?'Evaluasi Akhir':'Misi Berikutnya')}</div>`
 }
@@ -1013,7 +1035,7 @@ function showDialog(reset=false){
  modal.innerHTML=`<div class="row"><h2 id="dlgtitle">${reset?'Mulai pengguna baru?':'Panduan Belajar'}</h2>${action('close','Tutup','x','subtle')}</div>`+
  (reset?`<p>Semua hadiah minigame, rekor, XP, lencana, progres misi, refleksi, dan jawaban evaluasi di peramban ini akan dihapus. Unduh catatan yang ingin kamu simpan terlebih dahulu.</p><div class="row">${action('export','Unduh progres','download','subtle')}${action('essay','Unduh evaluasi','download','subtle')}</div><div class="row bottom">${action('close','Batal','','btn pale')}${action('clear','Hapus dan mulai','','btn danger')}</div>`:
  `<h3>Untuk siswa</h3><ol><li>Pilih salah satu misi di beranda. Urutan 1–4 dianjurkan, semua materi terbuka.</li><li>Baca materi dan contoh, kemudian pilih jawaban pada lima tantangan. Gunakan Bantuan atau buka Pembahasan setelah mencoba.</li><li>Setiap soal yang dijawab benar memberi 10 XP satu kali. Setelah tiga kali salah, soal terkunci dan kamu lanjut otomatis. Pembahasan tetap bisa dibaca.</li><li>Coba semua soal dalam satu misi dan raih minimal 40 XP untuk mendapatkan lencananya.</li><li>Tulis refleksi, lalu kerjakan evaluasi akhir. Unduh jawaban untuk guru.</li></ol>
- <h3>Minigame</h3><p>Pilih satu dari enam permainan. Tiga kesalahan per ronde membuatmu lanjut otomatis tanpa poin. Tabrakan dan kehabisan waktu juga dihitung. Setiap jawaban benar menghasilkan kristal. Gunakan perisai untuk menjaga kombo atau radar untuk meminta bantuan. Hadiah permainan disimpan terpisah dari XP latihan.</p><h3>Untuk guru</h3><p>Periksa prasyarat, dampingi siswa saat membaca notasi, dan minta mereka menjelaskan strategi. Tinjau progres dan refleksi di perangkat siswa. Gunakan rubrik uraian terpisah untuk penilaian akademik. XP hanya menunjukkan capaian latihan.</p>
+ <h3>Minigame</h3><p>Selesaikan 20 soal di Peta Misi untuk membuka enam permainan. Soal selesai jika dijawab benar atau sudah tiga kali salah. Tiga kesalahan per ronde membuatmu lanjut otomatis tanpa poin. Tabrakan dan kehabisan waktu juga dihitung. Setiap jawaban benar menghasilkan kristal. Gunakan perisai untuk menjaga kombo atau radar untuk meminta bantuan. Hadiah permainan disimpan terpisah dari XP latihan.</p><h3>Untuk guru</h3><p>Periksa prasyarat, dampingi siswa saat membaca notasi, dan minta mereka menjelaskan strategi. Tinjau progres dan refleksi di perangkat siswa. Gunakan rubrik uraian terpisah untuk penilaian akademik. XP hanya menunjukkan capaian latihan.</p>
  <h3>Perangkat bersama</h3><p>Data tersimpan di peramban dan alamat situs yang sama tanpa akun. Data dapat hilang jika penyimpanan dibersihkan atau mode privat ditutup. Saat berganti pengguna, simpan jawaban dan mulai pengguna baru.</p>${action('reset','Mulai pengguna baru','rotate-ccw','btn pale full')}${profile}`);
  if(!modal.open)modal.showModal();
  modal.scrollTop=0;
