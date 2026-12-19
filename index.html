@@ -103,7 +103,7 @@ aside .textlink{font-size:15px}
 .reader .verdict{padding:12px;border-radius:12px;font-weight:750}
 textarea[readonly]{background:var(--bg)}
 .steps .tried{background:#f9f6c4;color:#774801}.steps .solved{background:#d8faed;color:#057752}.steps .now{outline:2px solid var(--blue);outline-offset:2px}
-.ask{line-height:1.45;margin:24px 0 20px}.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.ask{margin:24px 0 20px}.ask h2{line-height:1.45}.ask .kicker{display:block;margin-bottom:6px}.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
 .opts button{font:800 19px/1.4 Nunito,sans-serif;gap:14px;border:2px solid var(--edge);padding:15px;border-radius:15px;text-align:left}
 .opts b{display:grid;place-items:center;border-radius:10px;min-width:34px;height:34px;font:900 15px Nunito;background:#dff2ff;color:var(--ocean)}
 .opts button:hover:enabled{border-color:var(--ocean);background:#f1fbff}
@@ -163,7 +163,7 @@ aside{grid-template-columns:1fr 1fr;align-items:start}.foot{gap:10px}.foot span{
 .tabs a{padding:11px 4px;justify-content:center;font-size:14px;gap:5px;flex:1}.tabs a svg{width:17px}
 .formula{font-size:19px;padding:12px}.example{padding:13px}.example strong{font-size:18px}
 .qhead{align-items:flex-start;flex-direction:column;gap:15px}.steps{width:100%;justify-content:space-between}
-.ask{font-size:20px}.opts button{font-size:17px;padding:11px}.aid span,.subtle,.back,.foot .subtle{font-size:13px}
+.ask h2{font-size:20px}.opts button{font-size:17px;padding:11px}.aid span,.subtle,.back,.foot .subtle{font-size:13px}
 .foot{gap:4px}.foot span{font-size:13px}.row{flex-wrap:wrap;gap:8px}.bottom{gap:6px}
 .review{font-size:14px}dialog ol{padding-left:20px}.stats{margin-block:16px}.mission-top .grow{max-width:75%}
 }
@@ -304,6 +304,7 @@ const icons={"house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" />\
 const missions = [
 {
 title:"Kenali Pangkat",badge:"Penjelajah Basis",short:"Basis, eksponen, dan tanda kurung",symbol:"2³",theme:"ungu",
+storyQuestions:[1,4],
 goal:"Uraikan perpangkatan menjadi perkalian berulang dan bedakan tanda negatif di dalam serta di luar kurung.",
 need:"Perkalian berulang dan aturan tanda pada bilangan bulat.",
 topics:[
@@ -313,13 +314,14 @@ topics:[
 reflect:"Mengapa (−3)² dan −3² berbeda? Tunjukkan faktor yang ikut dipangkatkan.",
 questions:[
 ["Pada bentuk 7⁴, manakah basis dan eksponennya?",["4 dan 7","7 dan 4","7 dan 28","4 dan 4"],1,"Bilangan yang diulang sebagai faktor adalah basis.","7⁴ berarti 7 × 7 × 7 × 7. Basisnya 7 dan ada empat faktor, sehingga eksponennya 4.",["Urutannya terbalik. Lihat bilangan yang ditulis lebih tinggi.","","28 adalah hasil kali 7 dan 4, bukan banyaknya faktor.","Angka 4 menunjukkan jumlah faktor. Bilangan apa yang diulang?"]],
-["Bentuk perkalian yang setara dengan 5³ adalah …",["5 × 3","3 × 3 × 3 × 3 × 3","5 + 5 + 5","5 × 5 × 5"],3,"Tulis basis sebagai faktor sebanyak eksponennya.","5³ = 5 × 5 × 5 = 125. Ada tiga faktor yang semuanya bernilai 5.",["Eksponen memberi tahu banyaknya faktor 5.","Bentuk ini memiliki basis 3 dan eksponen 5.","Penjumlahan berulang ini bernilai 15. Gunakan perkalian berulang.",""]],
+["Sebuah kotak berbentuk kubus diisi penuh dengan kubus satuan. Ada 5 kubus satuan sepanjang setiap rusuk. Banyak kubus satuan dapat ditulis sebagai 5³. Perkalian mana yang menunjukkan cara menghitungnya?",["5 × 3","3 × 3 × 3 × 3 × 3","5 + 5 + 5","5 × 5 × 5"],3,"Hitung dulu banyak kubus dalam satu lapis, lalu kalikan dengan banyak lapisan.","Satu lapis berisi 5 × 5 kubus. Ada 5 lapis, jadi jumlahnya 5 × 5 × 5 = 5³ = 125 kubus.",["Jumlah lapisan adalah 5. Angka 3 menunjukkan banyak faktor 5.","Perkalian ini memakai 3 sebagai basis, padahal ada 5 kubus sepanjang setiap rusuk.","Penjumlahan itu baru menghitung 15. Gunakan banyak baris, kolom, dan lapisan sebagai faktor.",""]],
 ["Berapakah nilai (−4)²?",["16","−16","8","−8"],0,"Apakah tanda negatif ikut berada di dalam kurung?","(−4)² = (−4) × (−4) = 16. Dua faktor negatif menghasilkan bilangan positif.",["","Nilai −16 cocok untuk −4² tanpa kurung.","Coba kuadratkan 4, jangan gandakan nilainya.","Mengalikan basis dengan 2 berbeda dari menguadratkannya."]],
 ["Tentukan nilai −3⁴ tanpa tanda kurung.",["81","−12","−81","12"],2,"Kerjakan perpangkatan sebelum membubuhkan tanda negatif.","−3⁴ = −(3 × 3 × 3 × 3) = −81. Bentuk (−3)⁴ barulah bernilai 81.",["Tanda negatif berada di luar perpangkatan.","Nilai 3⁴ dihitung dengan empat faktor 3.","","Perhatikan sekaligus jumlah faktor dan tanda negatif di depan."]],
 ["Sebuah koloni berisi 2 mikroba. Jumlahnya menjadi dua kali lipat setiap jam. Berapa banyak mikroba setelah 4 jam?",["8","16","32","64"],2,"Mulai dari 2 pada jam ke-0, kemudian gandakan empat kali.","Jumlahnya berubah dari 2 menjadi 4, 8, 16, lalu 32. Jadi, 2 × 2⁴ = 32 mikroba.",["Mengalikan jumlah awal dengan lama waktu mengabaikan pelipatgandaan.","Ini hasil setelah tiga jam. Perhatikan jumlah awal.","","Ini hasil lima kali pelipatgandaan."]]]
 },
 {
 title:"Jelajahi Sifat",badge:"Ahli Eksponen",short:"Operasi pangkat, nol, dan negatif",symbol:"aᵐ × aⁿ",theme:"biru",
+storyQuestions:[0,1],
 goal:"Pilih sifat yang tepat untuk menyederhanakan perpangkatan dan jelaskan alasan di balik pangkat nol serta negatif.",
 need:"Makna basis, eksponen, perkalian, pembagian, dan pecahan.",
 topics:[
@@ -329,7 +331,7 @@ topics:[
 ["Pangkat nol dan negatif","a⁰ = 1   dan   a⁻ⁿ = 1/aⁿ","Ambil a ≠ 0 dan n bilangan bulat positif. Membagi a³ dengan a³ memberi 1 sekaligus a⁰. Setiap kali pangkat turun satu, nilai dibagi a. Bentuk 0⁰ tidak didefinisikan dalam materi ini.","2³ ÷ 2⁵ = 2⁻² = 1/4","Tiga faktor di pembilang habis dicoret. Dua faktor 2 tersisa di penyebut. Tanda minus di eksponen menyatakan kebalikan."]],
 reflect:"Bandingkan 2³ × 2² dengan (2³)². Bagaimana kamu menentukan kapan eksponen dijumlahkan dan kapan dikalikan?",
 questions:[
-["Sederhanakan 2³ × 2² dalam bentuk pangkat.",["2⁶","4⁵","2⁵","4⁶"],2,"Hitung banyak faktor 2 setelah kedua bentuk diuraikan.","Terdapat 3 + 2 = 5 faktor 2. Jadi, 2³ × 2² = 2⁵.",["Coba hitung jumlah faktor 2. Eksponen dikalikan jika pangkat dipangkatkan lagi.","Pertahankan basis yang sama.","","Basis tidak perlu dikuadratkan. Coba hitung jumlah faktor."]],
+["Panitia kelas menyiapkan 2³ paket alat tulis. Setiap paket berisi 2² pensil. Berapa jumlah pensil seluruhnya jika ditulis sebagai satu pangkat berbasis 2?",["2⁶","4⁵","2⁵","4⁶"],2,"Kalikan jumlah paket dengan jumlah pensil dalam setiap paket. Perhatikan kedua basisnya.","Jumlah pensil = 2³ × 2². Karena basisnya sama, jumlahkan eksponennya. Hasilnya 2⁵ = 32 pensil.",["Untuk perkalian pangkat dengan basis sama, jumlahkan eksponennya.","Basis tetap 2 karena kedua faktor berpangkat memiliki basis 2.","","Pertahankan basis 2, lalu jumlahkan eksponennya."]],
 ["Sebuah gudang menyimpan 5⁶ baut. Baut dibagi rata ke 5⁴ kotak. Berapa baut dalam tiap kotak?",["25","5¹⁰","5²⁴","5"],0,"Bagi jumlah baut dengan jumlah kotak.","5⁶ ÷ 5⁴ = 5⁶⁻⁴ = 5² = 25 baut. Periksa dengan mengalikan 25 dan 5⁴.",["","Penjumlahan eksponen berlaku untuk perkalian.","Cari banyak faktor yang tersisa sesudah pembagian.","Masih tersisa dua faktor 5 setelah penyederhanaan."]],
 ["Dina menulis (2³)⁴ = 2⁷. Bentuk mana yang benar?",["2⁷","8⁷","2¹","2¹²"],3,"Tulis 2³ sebanyak empat kali sebagai faktor.","(2³)⁴ = 2³ × 2³ × 2³ × 2³ = 2¹². Ada 3 × 4 faktor 2.",["Menjumlahkan 3 dan 4 sesuai untuk 2³ × 2⁴.","Jika basisnya 8, eksponennya tetap 4.","Pengurangan eksponen dipakai saat pembagian.",""]],
 ["Berapakah nilai 9⁰ + (2/3)²?",["4/9","13/9","5/3","85/9"],1,"Hitung kedua pangkat dahulu, lalu samakan penyebut.","9⁰ = 1 dan (2/3)² = 4/9. Jumlahnya 9/9 + 4/9 = 13/9.",["Pangkat nol pada basis bukan nol menghasilkan 1.","","Pembilang dan penyebut pecahan sama-sama dikuadratkan.","Nilai 9⁰ berbeda dari 9¹."]],
@@ -337,6 +339,7 @@ questions:[
 },
 {
 title:"Hubungkan dengan Akar",badge:"Pelacak Akar",short:"Kuadrat dan bentuk akar sederhana",symbol:"√a",theme:"toska",
+storyQuestions:[0,4],
 goal:"Tentukan akar kuadrat utama, bedakan dengan solusi persamaan kuadrat, dan sederhanakan akar dengan faktor kuadrat sempurna.",
 need:"Kuadrat bilangan bulat, faktor bilangan, dan luas persegi.",
 topics:[
@@ -345,7 +348,7 @@ topics:[
 ["Periksa aturan dengan contoh","√(9 + 16) = 5   sedangkan   √9 + √16 = 7","Memisahkan akar pada perkalian tidak dapat diterapkan begitu saja pada penjumlahan. Satu contoh dengan dua hasil berbeda cukup untuk menyangkal aturan umum yang keliru.","Luas 50 cm² → sisi √50 cm = 5√2 cm","Luas persegi sama dengan kuadrat sisinya. Karena panjang sisi harus positif, gunakan akar utama. Hasilnya masuk akal karena 49 < 50 < 64 sehingga panjang sisi antara 7 dan 8 cm."]],
 reflect:"Bagaimana kamu membuktikan bahwa √(a + b) tidak selalu sama dengan √a + √b?",
 questions:[
-["Berapa nilai √81?",["9 dan −9","9","−9","40,5"],1,"Akar utama selalu tak negatif.","√81 = 9 karena 9² = 81 dan 9 positif. Persamaan x² = 81 memiliki dua solusi.",["Dua nilai itu adalah solusi persamaan x² = 81.","","Pilih akar utama yang tak negatif.","Mencari akar berbeda dengan membagi dua."]],
+["Siswa menyusun 81 kartu untuk membuat mosaik persegi. Jumlah kartu pada setiap baris sama dengan jumlah baris. Berapa kartu yang tersusun pada setiap baris?",["9 dan −9","9","−9","40,5"],1,"Cari bilangan bulat positif yang jika dikalikan dengan dirinya sendiri menghasilkan 81.","Jika ada n kartu per baris, ada n baris juga. Maka n² = 81 dan n = √81 = 9. Jadi, setiap baris berisi 9 kartu.",["Untuk jumlah kartu, gunakan solusi positif dari n² = 81.","","Jumlah kartu harus positif.","Cari akar kuadrat 81 agar banyak baris sama dengan banyak kartu per baris."]],
 ["Semua penyelesaian real dari x² = 36 adalah …",["6 saja","−6 saja","18 dan −18","6 dan −6"],3,"Coba kuadratkan bilangan positif dan negatif yang nilai mutlaknya sama.","6² = 36 dan (−6)² = 36. Kedua bilangan memenuhi persamaan.",["Coba periksa juga lawan dari 6.","Ada nilai positif yang kuadratnya juga 36.","18² bukan 36.",""]],
 ["Pilih bentuk paling sederhana dari √48.",["4√3","2√12","16√3","4 + √3"],0,"Cari kuadrat sempurna terbesar yang membagi 48.","48 = 16 × 3 sehingga √48 = √16 × √3 = 4√3.",["","Nilainya setara, tetapi 12 masih memiliki faktor kuadrat 4.","Ambil akar dari 16 terlebih dahulu.","Faktor dipisahkan dengan perkalian."]],
 ["Raka menganggap √(16 + 9) sama dengan √16 + √9. Berapa nilai ruas kiri dan kanan secara berurutan?",["7 dan 7","5 dan 5","5 dan 7","7 dan 5"],2,"Pada ruas kiri, jumlahkan bilangan di bawah akar dahulu.","Ruas kiri adalah √25 = 5. Ruas kanan adalah 4 + 3 = 7. Kedua bentuk berbeda.",["Coba hitung akar dari jumlahnya pada ruas kiri.","Di ruas kanan ada dua akar terpisah.","","Urutannya terbalik."]],
@@ -353,6 +356,7 @@ questions:[
 },
 {
 title:"Taklukkan Notasi Ilmiah",badge:"Navigator Kosmos",short:"Bilangan sangat besar dan kecil",symbol:"×10ⁿ",theme:"jingga",
+storyQuestions:[2,3,4],
 goal:"Ubah bilangan biasa ke notasi ilmiah dan sebaliknya, lalu gunakan untuk membandingkan ukuran.",
 need:"Nilai tempat, pecahan desimal, dan perpangkatan dengan basis 10.",
 topics:[
@@ -940,7 +944,7 @@ function learn(i){
 function question(i,j){
  const m=missions[i], [ask,opts,correct,hint,exp]=m.questions[j],key=id(i,j),done=data.solved[key],locked=!remaining(key);
  return missionHead(i,1)+box('',`<div class="row qhead"><b>Tantangan ${j+1} dari 5</b><div class="steps">${m.questions.map((_,k)=>`<a href="#${go(i,k)}" aria-label="Soal ${k+1}, ${statusOf(id(i,k))}" class="${!remaining(id(i,k))?'closed':data.solved[id(i,k)]?'solved':data.tried[id(i,k)]?'tried':''} ${k===j?'now':''}">${k+1}</a>`).join('')}</div></div>
- <h2 class="ask">${ask}</h2><div class="opts">${opts.map((t,k)=>`<button data-choice="${k}" ${locked?'disabled'+(k===correct?' class="right"':''):''}><b>${'ABCD'[k]}</b>${t}</button>`).join('')}</div>
+ <div class="ask">${m.storyQuestions.includes(j)?label('Soal cerita'):''}<h2>${ask}</h2></div><div class="opts">${opts.map((t,k)=>`<button data-choice="${k}" ${locked?'disabled'+(k===correct?' class="right"':''):''}><b>${'ABCD'[k]}</b>${t}</button>`).join('')}</div>
  <div class="row aid">${action('hint','Bantuan','lightbulb','subtle')}<span>${done?'✓ 10 XP · ':''}${attemptLabel(key)}</span></div>
  <p class="hint" hidden>${hint}</p><div id="feedback" role="status"></div><details ${locked?'open':!data.tried[key]?'hidden':''}><summary>Pembahasan</summary><p>${exp}</p></details>`)+
  `<div class="row bottom">${back(j?go(i,j-1):'belajar/'+i,j?'Sebelumnya':'Materi')}${next(j===4?'refleksi/'+i:go(i,j+1),j===4?'Refleksi':'Berikutnya')}</div>`
